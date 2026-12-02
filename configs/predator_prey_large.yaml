@@ -1,0 +1,74 @@
+{
+  "env": "stag_hunt",
+  "env_args": {
+    "map_name": "stag_hunt_l",
+    "capture_action": true,
+    "n_agents": 15,
+    "n_hunts": 5,
+    "n_stags": 15,
+    "n_hare": 15,
+    "miscapture_punishment": 0,
+    "agent_obs": [
+      3,
+      3
+    ],
+    "agent_move_block": [
+      0,
+      1,
+      2
+    ],
+    "capture_conditions": [
+      0,
+      1
+    ],
+    "capture_action_conditions": [
+      2,
+      1
+    ],
+    "capture_freezes": false,
+    "capture_terminal": false,
+    "directed_observations": false,
+    "directed_cone_narrow": true,
+    "directed_exta_actions": true,
+    "episode_limit": 150,
+    "intersection_global_view": false,
+    "intersection_unknown": false,
+    "mountain_slope": 0,
+    "mountain_spawn": false,
+    "mountain_agent_row": -1,
+    "observe_state": false,
+    "observe_walls": false,
+    "observe_ids": false,
+    "observe_one_hot": false,
+    "p_stags_rest": 0,
+    "p_hare_rest": 0,
+    "prevent_cannibalism": true,
+    "print_caught_prey": false,
+    "print_frozen_agents": false,
+    "random_ghosts": false,
+    "random_ghosts_prob": 0.5,
+    "random_ghosts_mul": -1,
+    "random_ghosts_indicator": false,
+    "remove_frozen": true,
+    "reward_hare": 2,
+    "reward_stag": 10,
+    "reward_collision": 0,
+    "reward_time": 0,
+    "state_as_graph": false,
+    "toroidal": false,
+    "world_shape": [
+      30,
+      30
+    ]
+  },
+  "test_greedy": true,
+  "test_nepisode": 20,
+  "test_interval": 10000,
+  "log_interval": 10000,
+  "runner_log_interval": 10000,
+  "learner_log_interval": 10000,
+  "t_max": 1050000,
+  "cluster_k": 2,
+  "share_T": 10,
+  "reset_p": 0.05
+}

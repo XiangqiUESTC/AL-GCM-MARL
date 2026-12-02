@@ -1,0 +1,61 @@
+{
+  "action_selector": "epsilon_greedy",
+  "epsilon_start": 1,
+  "epsilon_finish": 0.05,
+  "epsilon_anneal_time": 50000,
+  "runner": "episode",
+  "buffer_size": 5000,
+  "target_update_interval": 200,
+  "agent_output_type": "q",
+  "learner": "fix_dmaq_qatten_learner",
+  "double_q": true,
+  "mixer": "dmaq",
+  "mixing_embed_dim": 32,
+  "hypernet_embed": 64,
+  "adv_hypernet_layers": 3,
+  "adv_hypernet_embed": 64,
+  "num_kernel": 10,
+  "is_minus_one": true,
+  "weighted_head": true,
+  "is_adv_attention": true,
+  "is_stop_gradient": true,
+  "name": "exec_qplex_pp_al_pcgrad",
+  "mac": "independent_parallel",
+  "agent": "rnnn",
+  "obs_agent_id": true,
+  "fixer": "pc_grad",
+  "fix_mode": "adaptive",
+  "union": false,
+  "top_k": 1,
+  "param_names_to_fix": [
+    "fc1.weight",
+    "fc1.bias"
+  ],
+  "param_groups_to_fix": [
+    [
+      "fc1.weight",
+      "fc1.bias"
+    ],
+    [
+      "rnn.weight_ih",
+      "rnn.weight_hh",
+      "rnn.bias_ih",
+      "rnn.bias_hh"
+    ],
+    [
+      "fc2.weight",
+      "fc2.bias"
+    ]
+  ],
+  "obs_last_action": true,
+  "rnn_hidden_dim": 64,
+  "lr": 0.0005,
+  "batch_size": 32,
+  "gamma": 0.99,
+  "test_nepisode": 20,
+  "t_max": 1050000,
+  "common_reward": true,
+  "reward_scalarisation": "sum",
+  "save_model": true,
+  "save_model_interval": 500000
+}
