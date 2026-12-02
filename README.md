@@ -2,13 +2,22 @@
 
 Training code for *A Structure-Aware Gradient Conflict Mitigation Framework for Parameter Sharing in Multi-Agent Reinforcement Learning*. Train AL-PCGrad with QMIX, QPLEX or recurrent MAPPO on SMAC and Predator-Prey. The other operator adapters are listed below.
 
+## Source layout
+
+| Directory | Contents |
+| --- | --- |
+| [src/policy-based](src/policy-based) | MAPPO rollout, PPO trainer, actor-gradient correction and configuration |
+| [src/value-based](src/value-based) | QMIX and QPLEX rollout, replay, TD learners, utility-gradient correction and configurations |
+
+Both paths use the same [Predator-Prey environment and scenarios](src/value-based/envs/stag_hunt). Run the commands below from `src/` after cloning.
+
 ## Quick start with Predator-Prey
 
 Predator-Prey is included in the repository. A CPU is sufficient for this check. The following commands start from a fresh checkout and train one seed on the six-agent Small task.
 
 ```sh
 git clone https://github.com/XiangqiUESTC/AL-GCM-MARL.git
-cd AL-GCM-MARL
+cd AL-GCM-MARL/src
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -24,7 +33,7 @@ On Linux, install StarCraft II 4.10 (build 75689), set `SC2PATH` to its installa
 ```sh
 export SC2PATH="$HOME/StarCraftII"
 python -m pip install -r requirements-smac.txt
-python scripts/install_maps.py
+python install_maps.py
 python train.py --algorithm qplex --env smac --map MMM2 --device cuda --smoke --output results/qplex-mmm2-check
 ```
 
@@ -61,11 +70,11 @@ AL-PCGrad was smoke-tested on CUDA with all 24 combinations of the three backbon
 
 ## Implementation
 
-The PyMARL rollout and replay loop is in [pymarl/train.py](pymarl/train.py). The QMIX and QPLEX learners backpropagate one joint TD loss through synchronized utility networks, correct the selected tensors, then synchronize the networks for the next rollout. The mixer receives its original TD gradient.
+The PyMARL rollout and replay loop is in [src/value-based/train.py](src/value-based/train.py). The QMIX and QPLEX learners backpropagate one joint TD loss through synchronized utility networks, correct the selected tensors, then synchronize the networks for the next rollout. The mixer receives its original TD gradient.
 
-The MAPPO entry is [onpolicy/train.py](onpolicy/train.py). The recurrent rollout buffer carries agent IDs through minibatch shuffling. The [PPO trainer](onpolicy/algorithms/r_mappo/r_mappo.py) computes each agent’s actor gradient with fixed advantages, applies the correction, adds the entropy gradient, and updates the critic with the ordinary value loss.
+The MAPPO entry is [src/policy-based/train.py](src/policy-based/train.py). The recurrent rollout buffer carries agent IDs through minibatch shuffling. The [PPO trainer](src/policy-based/algorithms/r_mappo/r_mappo.py) computes each agent’s actor gradient with fixed advantages, applies the correction, adds the entropy gradient, and updates the critic with the ordinary value loss.
 
-The two [utility](value_decomposition/utils.py) and [actor](policy_gradient/utils.py) implementations rank candidate layers by their average per-tensor conflict counts. The highest-ranked layer receives tensor-wise correction. Other layers use summed agent contributions. The two PCGrad adapters preserve the projection orders used by their respective backbones. A standalone two-agent example is available in [example.py](example.py).
+The two [utility](src/value-based/fixers/utils.py) and [actor](src/policy-based/fixers/utils.py) implementations rank candidate layers by their average per-tensor conflict counts. The highest-ranked layer receives tensor-wise correction. Other layers use summed agent contributions. The two PCGrad adapters preserve the projection orders used by their respective backbones. A standalone two-agent example is available in [example.py](src/example.py).
 
 ## Operators
 
@@ -81,6 +90,6 @@ The contribution in this repository is adaptive localization and tensor-wise app
 
 ## Upstream components
 
-The release adapts the PyMARL rollout, replay and utility-network code, the QPLEX mixers, and the DCG StagHunt environment. The experiment snapshot supplies the synchronized controller, AL learners, environment variants and evaluation protocol. [PyMARL](https://github.com/oxwhirl/pymarl) · [QPLEX](https://github.com/wjh720/QPLEX) · [Deep Coordination Graphs](https://github.com/wendelinboehmer/dcg) · [Apache license](licenses/PyMARL-QPLEX.txt)
+The release adapts the PyMARL rollout, replay and utility-network code, the QPLEX mixers, and the DCG StagHunt environment. The experiment snapshot supplies the synchronized controller, AL learners, environment variants and evaluation protocol. [PyMARL](https://github.com/oxwhirl/pymarl) · [QPLEX](https://github.com/wjh720/QPLEX) · [Deep Coordination Graphs](https://github.com/wendelinboehmer/dcg) · [Apache license](src/value-based/licenses/PyMARL-QPLEX.txt)
 
-The recurrent actor, critic and PPO components derive from on-policy. The release integrates the per-agent update and benchmark runners and uses the SMAC interface for StarCraft II. [on-policy](https://github.com/marlbenchmark/on-policy/tree/de66d7a4b23f) · [on-policy license](licenses/on-policy.txt) · [SMAC license](licenses/SMAC.txt)
+The recurrent actor, critic and PPO components derive from on-policy. The release integrates the per-agent update and benchmark runners and uses the SMAC interface for StarCraft II. [on-policy](https://github.com/marlbenchmark/on-policy/tree/de66d7a4b23f) · [on-policy license](src/policy-based/licenses/on-policy.txt) · [SMAC license](src/policy-based/licenses/SMAC.txt)
