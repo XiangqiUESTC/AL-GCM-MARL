@@ -1,0 +1,35 @@
+# --- AL-PCGrad QMIX ---
+
+action_selector: "epsilon_greedy"
+epsilon_start: 1.0
+epsilon_finish: 0.05
+epsilon_anneal_time: 50000
+
+runner: "episode"
+buffer_size: 5000
+
+target_update_interval: 200
+
+agent_output_type: "q"
+learner: "fix_learner"
+mac: "independent_parallel"
+agent: "rnnn"
+double_q: True
+mixer: "qmix"
+mixing_embed_dim: 32
+hypernet_layers: 2
+hypernet_embed: 64
+
+verify_grad: False
+
+fixer: "pc_grad"
+fix_mode: "adaptive"
+top_k: 1 # number of most-conflicting adaptive groups to fix
+param_names_to_fix: ["fc1.weight", "fc1.bias"]
+param_groups_to_fix: [
+  ["fc1.weight", "fc1.bias"],
+  ["rnn.weight_ih", "rnn.weight_hh", "rnn.bias_ih", "rnn.bias_hh"],
+  ["fc2.weight", "fc2.bias"],
+]
+
+name: "al_pcgrad_qmix"
